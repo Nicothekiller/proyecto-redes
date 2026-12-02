@@ -95,3 +95,50 @@ def test_down_is_a_noop_without_interface(
     monkeypatch.setattr(wg, "interface_exists", lambda iface: False)
     assert main(["down", "--state-dir", str(tmp_path)]) == 0
     assert calls == []
+
+
+def test_down_uses_wg_quick_when_the_config_exists(
+    calls: list[list[str]], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(wg, "interface_exists", lambda iface: True)
+    config = tmp_path / "wg0.conf"
+    config.write_text("[Interface]\n")
+    wg.down(config)
+    assert calls == [["wg-quick", "down", str(config)]]
+
+
+def test_down_deletes_an_interface_left_by_another_config(
+    calls: list[list[str]], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(wg, "interface_exists", lambda iface: True)
+    wg.down(tmp_path / "wg0.conf")
+    assert calls == [["ip", "link", "del", "wg0"]]
+
+
+def test_fresh_join_replaces_a_leftover_interface(
+    live_server: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    present = {"wg0"}
+    recorded: list[list[str]] = []
+
+    def run(args: list[str], **kwargs: Any) -> subprocess.CompletedProcess[str]:
+        recorded.append(args)
+        if args[:3] == ["ip", "link", "del"]:
+            present.discard(args[3])
+        if args[:2] == ["wg-quick", "up"]:
+            present.add("wg0")
+        stdout = {"genkey": "privA\n", "pubkey": "A" * 43 + "=\n"}.get(args[1], "")
+        return subprocess.CompletedProcess(args, 0, stdout=stdout)
+
+    monkeypatch.setattr(wg.subprocess, "run", run)
+    monkeypatch.setattr(wg, "interface_exists", lambda iface: iface in present)
+    args = ["join", "--server", live_server, "--key", "testkey", "--once"]
+    assert main([*args, "--state-dir", str(tmp_path)]) == 0
+
+    commands = [call[:3] for call in recorded]
+    assert ["ip", "link", "del"] in commands
+    assert ["wg-quick", "up", str(tmp_path / "wg0.conf")] in recorded
+    assert commands.index(["ip", "link", "del"]) < recorded.index(
+        ["wg-quick", "up", str(tmp_path / "wg0.conf")]
+    )
+    assert not any(call[:2] == ["wg-quick", "down"] for call in recorded)

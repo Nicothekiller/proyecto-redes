@@ -42,8 +42,13 @@ def up(config_path: Path) -> None:
 
 
 def down(config_path: Path) -> None:
-    if interface_exists(config_path.stem):
+    iface = config_path.stem
+    if not interface_exists(iface):
+        return
+    if config_path.is_file():
         _run(["wg-quick", "down", str(config_path)])
+    else:
+        _run(["ip", "link", "del", iface])
 
 
 def set_peer(iface: str, peer: Peer) -> None:
