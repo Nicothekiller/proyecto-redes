@@ -124,6 +124,7 @@
 Nicolás Naranjo · Felipe Bohórquez \
 #note[CMP 4005: Redes + Lab · Jorge Ricardo Flores Moyano]
 
+
 // ================= Problema =================
 #slide[El problema: configurar una malla a mano][
   #grid(
@@ -155,50 +156,24 @@ Nicolás Naranjo · Felipe Bohórquez \
   )
 ]
 
-// ================= Objetivos =================
-#slide[Objetivos de la propuesta: todos cumplidos][
+// ================= Objetivos y metodología =================
+#slide[Objetivos de la propuesta y cómo trabajamos][
   #set text(size: 16pt)
   #table(
-    columns: (3.6fr, 4.4fr, 0.5fr),
-    inset: 10pt,
+    columns: (3.4fr, 4.6fr, 0.5fr),
+    inset: 9pt,
     stroke: 0.5pt + C.line,
     fill: (_, y) => if y == 0 { C.card },
-    [*Objetivo específico (propuesta, p. 4)*], [*Cómo se cumplió*], [],
-    [Registro con API key, IP automática y persistencia], [`POST /register`, IPs desde `.2`, SQLite. Misma IP tras reiniciar.], ok,
-    [Peers distribuidos por REST con polling], [`GET /peers` cada 10 s, se aplica solo la diferencia.], ok,
-    [Cliente de un comando, llaves locales, reporte de endpoint], [`client join`. Cambios de endpoint reportados en menos de 1 s.], ok,
-    [Web UI con estado real de cada túnel], [Dashboard con tres señales separadas y detalle por par.], ok,
-    [Banco reproducible con Docker Compose], [`bench/` con N clientes, probado con 3 y 5.], ok,
-    [Validar cifrado y medir overhead, join y reconvergencia], [11 escenarios, 2 equipos físicos, Wireshark y mediciones.], ok,
+    [*Objetivo (propuesta, p. 4)*], [*Cómo se cumplió*], [],
+    [Registro con API key, IP automática y persistencia], [`POST /register`, SQLite. Misma IP tras reiniciar.], ok,
+    [Peers por REST con polling], [`GET /peers` cada 10 s, solo se aplica la diferencia.], ok,
+    [Cliente de un comando, llaves locales], [`client join`. Endpoint reportado en menos de 1 s.], ok,
+    [Web UI con el estado real], [Dashboard con tres señales separadas.], ok,
+    [Banco reproducible con Docker Compose], [`bench/` con N clientes.], ok,
+    [Validar cifrado y medir], [11 escenarios, 2 equipos físicos, Wireshark.], ok,
   )
-]
-
-// ================= Metodología =================
-#slide[Metodología: hitos pequeños, verificados en cada paso][
-  #canvas(14.3in, 2.4in, {
-    place(top + left, line(start: (0.2in, 1.0in), end: (14.1in, 1.0in), stroke: 3pt + C.line))
-    let hitos = (
-      (0.4in, "Propuesta", "4 oct", C.muted),
-      (2.3in, "M0 · entorno", "12 oct", C.purple),
-      (4.2in, "M1 · servidor", "13 a 17 oct", C.blue),
-      (6.1in, "M2/M3 · cliente", "1 y 2 nov", C.orange),
-      (8.0in, "M5 · banco y medidas", "10 y 11 nov", C.cyan),
-      (9.9in, "M4 · dashboard", "12 nov", C.green),
-      (11.8in, "Prueba física", "1 y 2 dic", C.yellow),
-    )
-    for h in hitos {
-      at(h.at(0) + 0.75in, 0.82in, circle(radius: 0.18in, fill: h.at(3)))
-      lbl(h.at(0) + 0.93in, 0.0in, w: 1.9in, size: 14pt, color: C.fg)[*#h.at(1)*]
-      lbl(h.at(0) + 0.93in, 1.4in, w: 1.9in, size: 13pt, color: C.muted)[#h.at(2)]
-    }
-  })
-  #grid(
-    columns: (1fr, 1fr, 1fr),
-    gutter: 16pt,
-    card(color: C.blue)[Un issue por hito][Alcance y criterio de "hecho" definidos. Servidor: Nico. Cliente y pruebas: Felipe.],
-    card(color: C.green)[Una PR por cambio][Revisión cruzada y CI con ruff, ty y pytest. 20 PRs y 100 tests.],
-    card(color: C.orange)[De lo controlado a lo real][Pruebas unitarias, luego banco Docker y al final dos equipos físicos.],
-  )
+  #v(12pt)
+  #card(color: C.green)[Metodología][Un issue por hito (M0 a M5) y una PR por cambio con CI (ruff, ty, pytest): 20 PRs y 100 tests. Validación en tres niveles: pruebas unitarias, banco Docker y dos equipos físicos. Servidor y dashboard: Nico. Cliente y pruebas: Felipe.]
 ]
 
 // ================= Arquitectura =================
@@ -228,25 +203,6 @@ Nicolás Naranjo · Felipe Bohórquez \
   )
 ]
 
-// ================= Conceptos =================
-#slide[Conceptos del curso aplicados][
-  #set text(size: 16pt)
-  #table(
-    columns: (2.2fr, 5fr),
-    inset: 10pt,
-    stroke: 0.5pt + C.line,
-    fill: (_, y) => if y == 0 { C.card },
-    [*Tema del curso*], [*Dónde aparece*],
-    [Encapsulamiento por capas], [Un paquete IP completo viaja dentro de un datagrama UDP.],
-    [UDP, TCP y puertos], [Datos por UDP 51820. Control por HTTP sobre TCP 8000.],
-    [Direccionamiento y enrutamiento], [Overlay 10.100.0.0/24, un `/32` por peer, ruta por `wg0` y peer elegido por llave.],
-    [NAT y alcanzabilidad], [Keepalive de 25 s. Aislamiento de clientes en la Wi-Fi de la universidad.],
-    [Seguridad], [Curve25519 para identidad, ChaCha20-Poly1305 para datos, autenticación por paquete.],
-    [Cliente-servidor y P2P], [Control centralizado, datos en malla P2P.],
-    [Medición y análisis de tráfico], [ping, iperf3, CPU del kernel, tcpdump y Wireshark.],
-  )
-]
-
 // ================= Encapsulamiento =================
 #slide[WireGuard por dentro: qué viaja por la red][
   #canvas(14.3in, 3.05in, {
@@ -269,45 +225,6 @@ Nicolás Naranjo · Felipe Bohórquez \
   })
   #v(6pt)
   #card(color: C.orange)[Qué ve un observador][*Quién* habla con quién y *cuánto*, pero no *qué*: ni las IPs internas, ni el protocolo, ni el contenido. Si se altera un byte, el tag no coincide y el paquete se descarta.]
-]
-
-// ================= AllowedIPs =================
-#slide[Enrutamiento por llave: AllowedIPs][
-  #grid(
-    columns: (1.5fr, 1fr),
-    gutter: 24pt,
-    [
-      #set text(size: 15pt)
-      #table(
-        columns: (1.6fr, 1.6fr, 2fr),
-        inset: 9pt,
-        stroke: 0.5pt + C.line,
-        fill: (_, y) => if y == 0 { C.card },
-        [*AllowedIPs*], [*Llave pública*], [*Endpoint*],
-        [`10.100.0.2/32`], [`ylkH…wVs=`], [`172.29.5.207:51820`],
-      )
-      #v(14pt)
-      #canvas(8.2in, 2.5in, {
-        node(0in, 0.1in, 2.2in, 0.9in, C.green, [ping 10.100.0.2], size: 14pt)
-        arrow(2.25in, 0.55in, 3.05in, 0.55in, color: C.fg)
-        node(3.1in, 0.1in, 2.2in, 0.9in, C.purple, [busca el /32], sub: [→ llave de Nico], size: 14pt)
-        arrow(5.35in, 0.55in, 6.05in, 0.55in, color: C.fg)
-        node(6.1in, 0.1in, 2.1in, 0.9in, C.orange, [cifra y envía], sub: [a su endpoint], size: 14pt)
-        node(0in, 1.55in, 2.2in, 0.9in, C.orange, [llega cifrado], sub: [llave de Nico], size: 14pt)
-        arrow(2.25in, 2.0in, 3.05in, 2.0in, color: C.fg)
-        node(3.1in, 1.55in, 2.2in, 0.9in, C.purple, [descifra], sub: [¿origen 10.100.0.2?], size: 14pt)
-        arrow(5.35in, 2.0in, 6.05in, 2.0in, color: C.fg)
-        node(6.1in, 1.55in, 2.1in, 0.9in, C.green, [acepta], sub: [otro origen: descarta], size: 14pt)
-      })
-    ],
-    [
-      #card(color: C.purple)[Salida][El destino elige el peer y su llave.]
-      #v(10pt)
-      #card(color: C.green)[Entrada][La llave define qué origen es válido. Nadie suplanta a otro nodo.]
-      #v(10pt)
-      #card(color: C.orange)[Por qué /32][Una IP por llave, sin rangos que se pisen.]
-    ],
-  )
 ]
 
 // ================= Join =================
@@ -406,67 +323,40 @@ Nicolás Naranjo · Felipe Bohórquez \
   )
 ]
 
-// ================= Banco =================
-#slide[Banco de pruebas y escenarios][
+// ================= Pruebas =================
+#slide[Escenarios de prueba: banco Docker y dos equipos físicos][
   #grid(
-    columns: (1fr, 1.2fr),
+    columns: (1fr, 1.15fr),
     gutter: 24pt,
     [
-      #canvas(6.4in, 3.6in, {
-        rect(width: 6.4in, height: 3.5in, radius: 10pt, stroke: 1.5pt + C.line, fill: none)
-        lbl(3.2in, 0.12in, w: 6in, size: 13pt)[Docker Compose · LAN 172.30.0.0/24 · deps del flake]
-        node(2.1in, 0.5in, 2.2in, 0.8in, C.blue, [servidor], sub: [172.30.0.10], size: 14pt)
-        for i in range(3) {
-          node(0.25in + i * 2.05in, 2.3in, 1.85in, 0.85in, C.orange, [cliente #(i + 1)], sub: [10.100.0.#(i + 2)], size: 14pt)
-          arrow(1.17in + i * 2.05in, 2.25in, 3.2in, 1.35in, color: C.blue, thick: 1.5pt)
-        }
-        lbl(3.2in, 3.2in, w: 6in, size: 12pt, color: C.orange)[CLIENTS=N · cada cliente hace join al arrancar]
-      })
-      #v(8pt)
-      #note[Malla completa sin pasos manuales. Probado con 3 y 5 clientes (20 de 20 pares).]
-    ],
-    [
-      #set text(size: 14.5pt)
+      #set text(size: 15pt)
+      #text(fill: C.blue, weight: "bold", size: 17pt)[Banco Docker (`bench/cases.sh`)]
+      #v(6pt)
       #table(
         columns: (4fr, 1fr),
         inset: 7pt,
         stroke: 0.5pt + C.line,
-        fill: (_, y) => if y == 0 { C.card },
-        [*Escenario (`bench/cases.sh`)*], [*Resultado*],
         [Join y alcance por overlay], pill(C.green)[PASS],
         [HTTP por el overlay, no por la LAN], pill(C.green)[PASS],
-        [Kill: el tráfico se corta], pill(C.green)[PASS],
-        [Kill: fuera de línea a los \~30 s, sigue registrado], pill(C.green)[PASS],
-        [Regreso con la misma IP, sin pasos manuales], pill(C.green)[PASS],
-        [Reinicio del servidor: túneles, IPs y nodos intactos], pill(C.green)[PASS],
-        [Dashboard detecta "en línea con túnel caído"], pill(C.green)[PASS],
+        [Kill: corte y fuera de línea a los \~30 s], pill(C.green)[PASS],
+        [Regreso con la misma IP], pill(C.green)[PASS],
+        [Reinicio del servidor sin perder túneles ni IPs], pill(C.green)[PASS],
+        ["En línea con túnel caído" detectado], pill(C.green)[PASS],
         [Cambio forzado de IP y puerto], pill(C.green)[medido],
       )
+      #v(6pt)
+      #note[1 servidor y N clientes con WireGuard de kernel. Probado con 3 y 5 clientes.]
     ],
-  )
-]
-
-// ================= Prueba física =================
-#slide[Prueba en dos equipos físicos][
-  #grid(
-    columns: (1.5fr, 1fr),
-    gutter: 24pt,
-    canvas(8.6in, 5.6in, {
-      rect(width: 3.9in, height: 4.3in, radius: 10pt, stroke: 1.5pt + C.line)
-      lbl(1.95in, 0.12in, w: 3.7in, size: 13pt)[PC-A · Nico · NixOS · 172.29.5.207]
-      node(0.3in, 0.6in, 3.3in, 0.85in, C.blue, [servidor + dashboard], sub: [:8000 · :3000], size: 14pt)
-      node(0.3in, 2.5in, 3.3in, 1.2in, C.orange, [cliente · 10.100.0.2], sub: [WireGuard de kernel], size: 14pt)
-      at(4.7in, 0in, rect(width: 3.9in, height: 4.3in, radius: 10pt, stroke: 1.5pt + C.line))
-      lbl(6.65in, 0.12in, w: 3.7in, size: 13pt)[PC-B · Felipe · WSL2 · 172.29.5.65]
-      node(5.0in, 2.5in, 3.3in, 1.2in, C.orange, [cliente · 10.100.0.3], sub: [wireguard-go · red mirrored], size: 14pt)
-      arrow(3.65in, 3.1in, 4.95in, 3.1in, color: C.orange, thick: 4pt, dash: "dashed", both: true)
-      arrow(5.6in, 2.45in, 3.65in, 1.1in, color: C.blue)
-      node(2.6in, 4.6in, 3.4in, 0.8in, C.muted, [hotspot del celular], sub: [172.29.5.0/24], size: 14pt)
-    }),
     [
-      #card(color: C.red)[Wi-Fi de la universidad][Aísla a sus clientes: el ping lo contesta `10.128.128.128` con "Packet filtered". Usamos un hotspot propio.]
-      #v(10pt)
-      #card(color: C.purple)[Lo que investigamos][En WSL con red mirrored, Windows no entrega a Linux el UDP del socket del kernel. Con wireguard-go el cliente funcionó sin cambios.]
+      #text(fill: C.orange, weight: "bold", size: 17pt)[Prueba física en un hotspot]
+      #canvas(7.2in, 2.3in, {
+        node(0in, 0.2in, 3.1in, 1.05in, C.orange, [PC-A · Nico · NixOS], sub: [servidor + cliente · 10.100.0.2], size: 14pt)
+        node(4.1in, 0.2in, 3.1in, 1.05in, C.orange, [PC-B · Felipe · WSL2], sub: [cliente · 10.100.0.3], size: 14pt)
+        arrow(3.15in, 0.72in, 4.05in, 0.72in, color: C.orange, thick: 4pt, dash: "dashed", both: true)
+        node(2.1in, 1.5in, 3in, 0.7in, C.muted, [hotspot del celular], sub: [172.29.5.0/24], size: 13pt)
+      })
+      #set text(size: 15pt)
+      #card(color: C.red)[Problemas reales encontrados][La Wi-Fi de la universidad aísla a sus clientes ("Packet filtered"): usamos un hotspot. En WSL, Windows no entrega a Linux el UDP del socket del kernel: usamos wireguard-go.]
     ],
   )
 ]
@@ -577,6 +467,128 @@ Nicolás Naranjo · Felipe Bohórquez \
   #note[Las tres primeras solo aparecieron en pruebas reales. Por eso validamos en tres niveles: unitario, banco y físico.]
 ]
 
+// ================= Conclusiones =================
+#slide[Conclusiones y recomendaciones][
+  #grid(
+    columns: (1fr, 1fr),
+    gutter: 24pt,
+    [
+      #text(fill: C.green, weight: "bold")[Conclusiones]
+      #v(8pt)
+      - Separar control y datos funciona: si el servidor cae, los túneles siguen.
+      - En una red real el límite es el enlace, no el cifrado.
+      - El polling explica los tiempos: join de \~7 s y hasta 17 s si se mueven dos nodos.
+      - Un túnel configurado no es un túnel que funciona: hace falta una prueba activa.
+    ],
+    [
+      #text(fill: C.yellow, weight: "bold")[Recomendaciones y límites]
+      #v(8pt)
+      - TLS en la API y claves por nodo: hoy la clave Bearer es compartida y viaja en claro.
+      - Notificaciones push para bajar el join a menos de 1 s.
+      - Relay o NAT traversal para redes distintas, fuera del alcance actual (\#18).
+      - Repetir las mediciones en una LAN cableada.
+    ],
+  )
+]
+
+// ================= Demostración =================
+#pagebreak(weak: true)
+#align(center + horizon, text(size: 72pt, weight: "bold", fill: accent)[Demostración corta])
+
+// ================= Anexo =================
+#pagebreak(weak: true)
+#align(center + horizon)[
+  #text(size: 54pt, weight: "bold", fill: accent)[Anexo]
+  #v(10pt)
+  #text(size: 22pt, fill: muted)[Diapositivas de respaldo para las preguntas]
+]
+
+// ================= Conceptos =================
+#slide[Conceptos del curso aplicados][
+  #set text(size: 16pt)
+  #table(
+    columns: (2.2fr, 5fr),
+    inset: 10pt,
+    stroke: 0.5pt + C.line,
+    fill: (_, y) => if y == 0 { C.card },
+    [*Tema del curso*], [*Dónde aparece*],
+    [Encapsulamiento por capas], [Un paquete IP completo viaja dentro de un datagrama UDP.],
+    [UDP, TCP y puertos], [Datos por UDP 51820. Control por HTTP sobre TCP 8000.],
+    [Direccionamiento y enrutamiento], [Overlay 10.100.0.0/24, un `/32` por peer, ruta por `wg0` y peer elegido por llave.],
+    [NAT y alcanzabilidad], [Keepalive de 25 s. Aislamiento de clientes en la Wi-Fi de la universidad.],
+    [Seguridad], [Curve25519 para identidad, ChaCha20-Poly1305 para datos, autenticación por paquete.],
+    [Cliente-servidor y P2P], [Control centralizado, datos en malla P2P.],
+    [Medición y análisis de tráfico], [ping, iperf3, CPU del kernel, tcpdump y Wireshark.],
+  )
+]
+
+// ================= AllowedIPs =================
+#slide[Enrutamiento por llave: AllowedIPs][
+  #grid(
+    columns: (1.5fr, 1fr),
+    gutter: 24pt,
+    [
+      #set text(size: 15pt)
+      #table(
+        columns: (1.6fr, 1.6fr, 2fr),
+        inset: 9pt,
+        stroke: 0.5pt + C.line,
+        fill: (_, y) => if y == 0 { C.card },
+        [*AllowedIPs*], [*Llave pública*], [*Endpoint*],
+        [`10.100.0.2/32`], [`ylkH…wVs=`], [`172.29.5.207:51820`],
+      )
+      #v(14pt)
+      #canvas(8.2in, 2.5in, {
+        node(0in, 0.1in, 2.2in, 0.9in, C.green, [ping 10.100.0.2], size: 14pt)
+        arrow(2.25in, 0.55in, 3.05in, 0.55in, color: C.fg)
+        node(3.1in, 0.1in, 2.2in, 0.9in, C.purple, [busca el /32], sub: [→ llave de Nico], size: 14pt)
+        arrow(5.35in, 0.55in, 6.05in, 0.55in, color: C.fg)
+        node(6.1in, 0.1in, 2.1in, 0.9in, C.orange, [cifra y envía], sub: [a su endpoint], size: 14pt)
+        node(0in, 1.55in, 2.2in, 0.9in, C.orange, [llega cifrado], sub: [llave de Nico], size: 14pt)
+        arrow(2.25in, 2.0in, 3.05in, 2.0in, color: C.fg)
+        node(3.1in, 1.55in, 2.2in, 0.9in, C.purple, [descifra], sub: [¿origen 10.100.0.2?], size: 14pt)
+        arrow(5.35in, 2.0in, 6.05in, 2.0in, color: C.fg)
+        node(6.1in, 1.55in, 2.1in, 0.9in, C.green, [acepta], sub: [otro origen: descarta], size: 14pt)
+      })
+    ],
+    [
+      #card(color: C.purple)[Salida][El destino elige el peer y su llave.]
+      #v(10pt)
+      #card(color: C.green)[Entrada][La llave define qué origen es válido. Nadie suplanta a otro nodo.]
+      #v(10pt)
+      #card(color: C.orange)[Por qué /32][Una IP por llave, sin rangos que se pisen.]
+    ],
+  )
+]
+
+// ================= Metodología =================
+#slide[Metodología: hitos pequeños, verificados en cada paso][
+  #canvas(14.3in, 2.4in, {
+    place(top + left, line(start: (0.2in, 1.0in), end: (14.1in, 1.0in), stroke: 3pt + C.line))
+    let hitos = (
+      (0.4in, "Propuesta", "4 oct", C.muted),
+      (2.3in, "M0 · entorno", "12 oct", C.purple),
+      (4.2in, "M1 · servidor", "13 a 17 oct", C.blue),
+      (6.1in, "M2/M3 · cliente", "1 y 2 nov", C.orange),
+      (8.0in, "M5 · banco y medidas", "10 y 11 nov", C.cyan),
+      (9.9in, "M4 · dashboard", "12 nov", C.green),
+      (11.8in, "Prueba física", "1 y 2 dic", C.yellow),
+    )
+    for h in hitos {
+      at(h.at(0) + 0.75in, 0.82in, circle(radius: 0.18in, fill: h.at(3)))
+      lbl(h.at(0) + 0.93in, 0.0in, w: 1.9in, size: 14pt, color: C.fg)[*#h.at(1)*]
+      lbl(h.at(0) + 0.93in, 1.4in, w: 1.9in, size: 13pt, color: C.muted)[#h.at(2)]
+    }
+  })
+  #grid(
+    columns: (1fr, 1fr, 1fr),
+    gutter: 16pt,
+    card(color: C.blue)[Un issue por hito][Alcance y criterio de "hecho" definidos. Servidor: Nico. Cliente y pruebas: Felipe.],
+    card(color: C.green)[Una PR por cambio][Revisión cruzada y CI con ruff, ty y pytest. 20 PRs y 100 tests.],
+    card(color: C.orange)[De lo controlado a lo real][Pruebas unitarias, luego banco Docker y al final dos equipos físicos.],
+  )
+]
+
 // ================= Herramientas y reproducibilidad =================
 #slide[Herramientas y cómo reproducirlo][
   #grid(
@@ -607,34 +619,6 @@ Nicolás Naranjo · Felipe Bohórquez \
     ],
   )
 ]
-
-// ================= Conclusiones =================
-#slide[Conclusiones y recomendaciones][
-  #grid(
-    columns: (1fr, 1fr),
-    gutter: 24pt,
-    [
-      #text(fill: C.green, weight: "bold")[Conclusiones]
-      #v(8pt)
-      - Separar control y datos funciona: si el servidor cae, los túneles siguen.
-      - En una red real el límite es el enlace, no el cifrado.
-      - El polling explica los tiempos: join de \~7 s y hasta 17 s si se mueven dos nodos.
-      - Un túnel configurado no es un túnel que funciona: hace falta una prueba activa.
-    ],
-    [
-      #text(fill: C.yellow, weight: "bold")[Recomendaciones y límites]
-      #v(8pt)
-      - TLS en la API y claves por nodo: hoy la clave Bearer es compartida y viaja en claro.
-      - Notificaciones push para bajar el join a menos de 1 s.
-      - Relay o NAT traversal para redes distintas, fuera del alcance actual (\#18).
-      - Repetir las mediciones en una LAN cableada.
-    ],
-  )
-]
-
-// ================= Demostración =================
-#pagebreak(weak: true)
-#align(center + horizon, text(size: 72pt, weight: "bold", fill: accent)[Demostración corta])
 
 // ================= Fuentes =================
 #slide[Fuentes][
