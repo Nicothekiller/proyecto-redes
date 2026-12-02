@@ -2,16 +2,16 @@
   width: 16in,
   height: 9in,
   margin: (x: 0.85in, y: 0.65in),
-  fill: rgb("#101a2b"),
+  fill: rgb("#282c34"),
   footer: context align(right)[#text(
     size: 10pt,
-    fill: rgb("#899bb3"),
+    fill: rgb("#abb2bf"),
   )[CMP 4005 · REDES + LAB  /  #counter(page).display()]],
 )
-#set text(font: "DejaVu Sans", size: 20pt, fill: rgb("#e8eef7"))
+#set text(font: "DejaVu Sans", size: 20pt, fill: rgb("#d7dae0"))
 #set par(leading: 0.65em)
-#let accent = rgb("#52ddc0")
-#let muted = rgb("#aebed0")
+#let accent = rgb("#61afef")
+#let muted = rgb("#abb2bf")
 #let slide(title, body) = {
   pagebreak(weak: true)
   text(size: 13pt, fill: accent, weight: "bold")[PROYECTO DE REDES]
@@ -23,7 +23,7 @@
 #let note(body) = text(size: 12pt, fill: muted, body)
 #let card(title, body) = block(
   width: 100%,
-  fill: rgb("#1b2c42"),
+  fill: rgb("#353b45"),
   inset: 16pt,
   radius: 7pt,
 )[#text(fill: accent, weight: "bold")[#title] #v(8pt) #body]
@@ -172,7 +172,7 @@ Nicolás Naranjo · Felipe Bohórquez \
   #table(
     columns: (2.5fr, 1.5fr, 1.5fr),
     inset: 12pt,
-    stroke: 0.5pt + rgb("#42566d"),
+    stroke: 0.5pt + rgb("#5c6370"),
     [*Métrica*], [*LAN*], [*Overlay*],
     [RTT medio], [0,095 ms], [0,598 ms],
     [TCP medio · iperf3], [30 285 Mbit/s], [594 Mbit/s],
