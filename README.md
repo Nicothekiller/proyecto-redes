@@ -51,6 +51,6 @@ Detalles en `bench/README.md`. Las verificaciones de código (`ruff`, `ty`, `pyt
 |---|---|
 | M0 a M3: servidor, cliente, persistencia, reconvergencia | Hecho |
 | M4: API del dashboard | Hecho |
-| M4: interfaz del dashboard (#15) | En curso |
-| M5: banco, mediciones, prueba de cifrado y documentación | Hecho en el banco Docker; falta la prueba en máquinas físicas (`docs/pruebas-fisicas.md`) |
+| M4: interfaz del dashboard (#15) | Hecho |
+| M5: banco, mediciones, prueba de cifrado y documentación | Hecho en el banco Docker y en dos equipos físicos (`docs/pruebas.md`) |
 | M6: relay (#18) | Fuera de alcance |
