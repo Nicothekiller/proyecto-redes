@@ -129,23 +129,24 @@
     #note[CMP 4005: Redes + Lab · Jorge Ricardo Flores Moyano]
   ],
   align(horizon, canvas(6.2in, 6in, {
-    let solid(x, y, w, h) = at(x, y, rect(width: w, height: h, radius: 8pt, fill: C.bg))
-    let tag(x, y, w, color, body) = at(x - w / 2, y, box(width: w, fill: C.bg, inset: (x: 4pt, y: 2pt), align(center, text(size: 13pt, fill: color, body))))
-    arrow(0.95in, 3.3in, 2.75in, 1.27in, color: C.blue.transparentize(25%), thick: 2pt)
-    arrow(5.25in, 3.3in, 3.45in, 1.27in, color: C.blue.transparentize(25%), thick: 2pt)
-    arrow(3.1in, 4.9in, 3.1in, 1.27in, color: C.blue.transparentize(25%), thick: 2pt)
-    arrow(1.72in, 3.7in, 4.48in, 3.7in, color: C.orange, thick: 3pt, dash: "dashed", both: true)
-    arrow(0.95in, 4.12in, 2.33in, 5.3in, color: C.orange, thick: 3pt, dash: "dashed", both: true)
-    arrow(5.25in, 4.12in, 3.87in, 5.3in, color: C.orange, thick: 3pt, dash: "dashed", both: true)
-    for p in ((2.35in, 0.4in, 0.85in), (0.2in, 3.3in, 0.8in), (4.5in, 3.3in, 0.8in), (2.35in, 4.9in, 0.8in)) {
-      solid(p.at(0), p.at(1), 1.5in, p.at(2))
+    let srv = (3.1in, 1.0in)
+    let peers = ((0.9in, 3.9in), (5.3in, 3.9in), (3.1in, 5.3in))
+    for p in peers {
+      place(top + left, line(start: p, end: srv, stroke: 2pt + C.blue.transparentize(35%)))
     }
-    node(2.35in, 0.4in, 1.5in, 0.85in, C.blue, [servidor], sub: [control], size: 14pt)
-    node(0.2in, 3.3in, 1.5in, 0.8in, C.orange, [user1], sub: [10.100.0.2], size: 14pt)
-    node(4.5in, 3.3in, 1.5in, 0.8in, C.orange, [user2], sub: [10.100.0.3], size: 14pt)
-    node(2.35in, 4.9in, 1.5in, 0.8in, C.orange, [user3], sub: [10.100.0.4], size: 14pt)
-    tag(3.1in, 2.05in, 2.6in, C.blue)[HTTP: registro y peers]
-    tag(3.1in, 3.95in, 2.6in, C.orange)[túneles WireGuard directos]
+    for i in range(3) {
+      for j in range(i + 1, 3) {
+        place(top + left, line(start: peers.at(i), end: peers.at(j), stroke: (paint: C.orange, thickness: 3pt, dash: "dashed")))
+      }
+    }
+    at(srv.at(0) - 0.75in, srv.at(1) - 0.6in, rect(width: 1.5in, height: 1.2in, radius: 12pt, fill: C.bg, stroke: 3pt + C.blue))
+    for k in range(3) {
+      at(srv.at(0) - 0.5in, srv.at(1) - 0.38in + k * 0.3in, rect(width: 1in, height: 0.16in, radius: 4pt, fill: C.blue.transparentize(55%)))
+    }
+    for p in peers {
+      at(p.at(0) - 0.5in, p.at(1) - 0.5in, circle(radius: 0.5in, fill: C.bg, stroke: 3pt + C.orange))
+      at(p.at(0) - 0.22in, p.at(1) - 0.22in, circle(radius: 0.22in, fill: C.orange.transparentize(45%)))
+    }
   })),
 )
 
@@ -556,3 +557,11 @@
 // ================= Demostración =================
 #pagebreak(weak: true)
 #align(center + horizon, text(size: 72pt, weight: "bold", fill: accent)[Demostración corta])
+
+// ================= Gracias =================
+#pagebreak(weak: true)
+#align(center + horizon)[
+  #text(size: 80pt, weight: "bold", fill: accent)[Gracias]
+  #v(14pt)
+  #text(size: 26pt, fill: muted)[¿Preguntas?]
+]
