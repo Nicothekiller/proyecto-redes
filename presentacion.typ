@@ -150,7 +150,6 @@
   })),
 )
 
-
 // ================= Problema =================
 #slide[El problema: configurar una malla a mano][
   #grid(
@@ -229,6 +228,48 @@
   )
 ]
 
+// ================= Observabilidad =================
+#slide[Observabilidad: tres señales que no se mezclan][
+  #grid(
+    columns: (1fr, 1fr, 1fr),
+    gutter: 16pt,
+    card(color: C.muted)[① Registrado][Existe la fila en el servidor.],
+    card(color: C.blue)[② Heartbeat reciente][Menos de *30 s*. El agente vive, pero eso no prueba el túnel.],
+    card(color: C.green)[③ Conectividad probada][Ping real por el túnel de menos de *15 s*.],
+  )
+  #v(12pt)
+  #set text(size: 16pt)
+  #table(
+    columns: (3.2fr, 1fr, 1fr, 1fr, 2.6fr),
+    inset: 9pt,
+    stroke: 0.5pt + C.line,
+    align: (left, center, center, center, left),
+    fill: (_, y) => if y == 0 { C.card },
+    [*Escenario de la prueba física*], [*①*], [*②*], [*③*], [*Lo que distingue*],
+    [Ambos nodos funcionando], ok, ok, ok, [conectado de verdad],
+    [`ip link set wg0 down` en user2], ok, ok, no, [en línea, túnel caído],
+    [`kill -9` al cliente de user2], ok, no, no, [registrado, fuera de línea],
+  )
+  #v(6pt)
+  #note[Flujo: los clientes reportan por heartbeat, FastAPI calcula las señales y SvelteKit las muestra cada 5 s. El navegador nunca ve la API key (cookie HttpOnly) y hay clave de solo lectura y de admin.]
+]
+
+// ================= Evidencia dashboard =================
+#slide[Evidencia: los tres estados en el dashboard][
+  #let row(color, t, s, img) = (
+    align(horizon)[#text(size: 17pt, fill: color, weight: "bold")[#t] \ #text(size: 14pt, fill: muted)[#s]],
+    box(stroke: 2pt + color, radius: 6pt, clip: true, image(img, width: 100%)),
+  )
+  #grid(
+    columns: (2.7in, 1fr),
+    column-gutter: 18pt,
+    row-gutter: 12pt,
+    ..row(C.green, [Conectado], [Ambos nodos funcionando.], "docs/capturas/recortes/01-dashboard-normal-pares-probados.png"),
+    ..row(C.yellow, [En línea, túnel caído], [`ip link set wg0 down` en user2.], "docs/capturas/recortes/02-dashboard-online-tunel-caido-nodos.png"),
+    ..row(C.red, [Registrado, fuera de línea], [`kill -9` al cliente de user2.], "docs/capturas/recortes/03-dashboard-registrado-offline.png"),
+  )
+]
+
 // ================= Encapsulamiento =================
 #slide[WireGuard por dentro: qué viaja por la red][
   #canvas(14.3in, 3.05in, {
@@ -281,32 +322,6 @@
     msg(5.15in, 13.0in, 1.3in, C.orange)[respuesta]
   })
   #note[Medido: 7,08 s de media en el banco y 7,38 s en físico. La espera dominante es el paso ⑥.]
-]
-
-// ================= Observabilidad =================
-#slide[Observabilidad: tres señales que no se mezclan][
-  #grid(
-    columns: (1fr, 1fr, 1fr),
-    gutter: 16pt,
-    card(color: C.muted)[① Registrado][Existe la fila en el servidor.],
-    card(color: C.blue)[② Heartbeat reciente][Menos de *30 s*. El agente vive, pero eso no prueba el túnel.],
-    card(color: C.green)[③ Conectividad probada][Ping real por el túnel de menos de *15 s*.],
-  )
-  #v(12pt)
-  #set text(size: 16pt)
-  #table(
-    columns: (3.2fr, 1fr, 1fr, 1fr, 2.6fr),
-    inset: 9pt,
-    stroke: 0.5pt + C.line,
-    align: (left, center, center, center, left),
-    fill: (_, y) => if y == 0 { C.card },
-    [*Escenario de la prueba física*], [*①*], [*②*], [*③*], [*Lo que distingue*],
-    [Ambos nodos funcionando], ok, ok, ok, [conectado de verdad],
-    [`ip link set wg0 down` en user2], ok, ok, no, [en línea, túnel caído],
-    [`kill -9` al cliente de user2], ok, no, no, [registrado, fuera de línea],
-  )
-  #v(6pt)
-  #note[Flujo: los clientes reportan por heartbeat, FastAPI calcula las señales y SvelteKit las muestra cada 5 s. El navegador nunca ve la API key (cookie HttpOnly) y hay clave de solo lectura y de admin.]
 ]
 
 // ================= Reconvergencia =================
@@ -389,22 +404,6 @@
       #set text(size: 15pt)
       #card(color: C.red)[Problemas reales encontrados][La Wi-Fi de la universidad aísla a sus clientes ("Packet filtered"): usamos un hotspot. En WSL, Windows no entrega a Linux el UDP del socket del kernel: usamos wireguard-go.]
     ],
-  )
-]
-
-// ================= Evidencia dashboard =================
-#slide[Evidencia: los tres estados en el dashboard][
-  #let row(color, t, s, img) = (
-    align(horizon)[#text(size: 17pt, fill: color, weight: "bold")[#t] \ #text(size: 14pt, fill: muted)[#s]],
-    box(stroke: 2pt + color, radius: 6pt, clip: true, image(img, width: 100%)),
-  )
-  #grid(
-    columns: (2.7in, 1fr),
-    column-gutter: 18pt,
-    row-gutter: 12pt,
-    ..row(C.green, [Conectado], [Ambos nodos funcionando.], "docs/capturas/recortes/01-dashboard-normal-pares-probados.png"),
-    ..row(C.yellow, [En línea, túnel caído], [`ip link set wg0 down` en user2.], "docs/capturas/recortes/02-dashboard-online-tunel-caido-nodos.png"),
-    ..row(C.red, [Registrado, fuera de línea], [`kill -9` al cliente de user2.], "docs/capturas/recortes/03-dashboard-registrado-offline.png"),
   )
 ]
 
